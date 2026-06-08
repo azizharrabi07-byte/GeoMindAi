@@ -50,6 +50,18 @@ export function MapProvider({ children }) {
     setUserPolygons((prev) => prev.filter((p) => p.id !== id));
   }, []);
 
+  const finishDrawing = useCallback((mode, pts) => {
+    if (mode === "line" && pts.length >= 2) {
+      const label = `Line ${userLines.length + 1}`;
+      addLine(pts, label);
+    } else if (mode === "polygon" && pts.length >= 2) {
+      const label = `Polygon ${userPolygons.length + 1}`;
+      addPolygon(pts, label);
+    }
+    setDrawingPoints([]);
+    setDrawMode("pan");
+  }, [addLine, addPolygon, userLines.length, userPolygons.length, setDrawingPoints, setDrawMode]);
+
   const clearAll = useCallback(() => {
     setUserPoints([]);
     setUserLines([]);
@@ -87,6 +99,7 @@ export function MapProvider({ children }) {
     addLine, removeLine,
     addPolygon, removePolygon,
     clearAll, getMapSnapshot, nextId,
+    finishDrawing,
   };
 
   return <MapContext.Provider value={value}>{children}</MapContext.Provider>;

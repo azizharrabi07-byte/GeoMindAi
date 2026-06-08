@@ -9,7 +9,7 @@ const MODES = [
 ];
 
 export default function DrawingToolbar({ onClearAll, hasFeatures }) {
-  const { drawMode, setDrawMode, drawingPoints } = useMapContext();
+  const { drawMode, setDrawMode, drawingPoints, finishDrawing } = useMapContext();
 
   const isDrawing = drawMode === "line" || drawMode === "polygon";
 
@@ -35,9 +35,9 @@ export default function DrawingToolbar({ onClearAll, hasFeatures }) {
           </button>
         );
       })}
-      {isDrawing && drawingPoints.length > 0 && (
+      {isDrawing && drawingPoints.length >= 2 && (
         <button
-          onClick={() => setDrawMode("pan")}
+          onClick={() => finishDrawing(drawMode, drawingPoints)}
           className="text-[11px] px-2 py-1.5 rounded-md text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 transition-all ml-1"
         >
           Finish ({drawingPoints.length} pts)

@@ -125,7 +125,7 @@ export default function GISModule() {
           <SurveyPointsLayer points={allPoints} visible={activeLayers.points} onPointClick={setSelectedPoint} />
           <BoundaryLayer boundaries={allBoundaries} visible={activeLayers.boundaries} />
           <ElevationLayer contours={allContours} visible={activeLayers.elevation} />
-          <MeasurementLayer mode={drawMode === "pan" ? lastMeasureResult?.mode : null} onResult={(r) => setLastMeasureResult({ ...r, mode: drawMode })} />
+          <MeasurementLayer mode={drawMode === "distance" || drawMode === "area" ? drawMode : null} onResult={(r) => setLastMeasureResult({ ...r, mode: drawMode })} />
           <UserFeaturesLayer />
         </GISMap>
 
@@ -175,7 +175,7 @@ export default function GISModule() {
           )}
         </div>
         <div className="flex items-center gap-2">
-          <MeasurementTool mode={drawMode === "pan" ? lastMeasureResult?.mode : null} onModeChange={(m) => setDrawMode(m === lastMeasureResult?.mode ? "pan" : "pan")} result={lastMeasureResult} onClear={() => setLastMeasureResult(null)} />
+          <MeasurementTool mode={drawMode === "distance" || drawMode === "area" ? drawMode : null} onModeChange={(m) => setDrawMode(m || "pan")} result={lastMeasureResult} onClear={() => { setLastMeasureResult(null); setDrawMode("pan"); }} />
         </div>
       </div>
     </div>

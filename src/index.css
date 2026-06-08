@@ -1,5 +1,5 @@
-@import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
 
 @theme {
   --color-brand-50: #eef2ff;
@@ -144,6 +144,13 @@ body {
   color: #fca5a5 !important;
   font-weight: 600 !important;
 }
+
+/* RTL support */
+[dir="rtl"] .sidebar-nav { direction: rtl; }
+[dir="rtl"] .leaflet-container { direction: ltr; }
+[dir="rtl"] .ml-auto { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .mr-auto { margin-right: 0; margin-left: auto; }
+[dir="rtl"] .space-x-reverse > :not([hidden]) ~ :not([hidden]) { --tw-space-x-reverse: 1; }
 
 /* Animations */
 @keyframes float {

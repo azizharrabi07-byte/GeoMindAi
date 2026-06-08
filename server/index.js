@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { v4 as uuidv4 } from "uuid";
@@ -6,7 +7,7 @@ import path from "path";
 import fs from "fs";
 
 /* ─── Extraction Libraries ─── */
-import { PDFParse as pdfParse } from "pdf-parse";
+import { PDFParse } from "pdf-parse";
 import XLSX from "xlsx";
 
 /* ─── Groq SDK ─── */
@@ -14,9 +15,11 @@ import Groq from "groq-sdk";
 import Tesseract from "tesseract.js";
 
 /* ─── Config ─── */
-const GROQ_KEYS = process.env.GROQ_API_KEY
-  ? [process.env.GROQ_API_KEY]
-  : [];
+const GROQ_API_KEY = process.env.GROQ_API_KEY || (() => {
+  console.error("ERROR: GROQ_API_KEY environment variable is not set. Set it in .env or in Vercel environment variables.");
+  process.exit(1);
+})();
+const GROQ_KEYS = [GROQ_API_KEY];
 
 /* ─── File Upload Config ─── */
 const upload = multer({
@@ -75,9 +78,12 @@ async function extractFileContent(filename, buffer) {
 
   try {
     if (ext === "pdf") {
-      const data = await pdfParse(buffer);
-      result.text = data.text || "";
-      result.metadata = { pages: data.numpages, version: data.info?.PDFFormatVersion };
+      const pdf = new PDFParse();
+      await pdf.load(buffer);
+      const info = await pdf.getInfo();
+      const text = await pdf.getText();
+      result.text = text || "";
+      result.metadata = { pages: info?.pages || 0, version: info?.pdfVersion };
     } else if (ext === "xlsx" || ext === "xls") {
       const wb = XLSX.read(buffer, { type: "buffer" });
       const texts = [];
@@ -206,7 +212,7 @@ Always verify the coordinate system of source data before performing calculation
 • Proportionate measurement: when original corners are lost, remeasure between remaining original corners proportionally
 • ALTA/NSPS Land Title Surveys require: boundary lines measured, encroachments shown, easements identified, zoning verification, flood zone determination
 • Record vs actual: differences between deed dimensions and field measurements must be resolved through proper evidence evaluation, not simply forcing closure
-• Ambigious descriptions should be interpreted against the grantor
+• Ambiguous descriptions should be interpreted against the grantor
 • Senior rights: the first deed conveyed has senior rights over later conveyances`,
   },
   {

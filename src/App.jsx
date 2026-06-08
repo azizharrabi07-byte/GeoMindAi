@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import GlobeScene from "./components/GlobeScene";
 
@@ -418,11 +418,11 @@ function Router() {
   }, []);
 
   if (route === "#dashboard") {
-    const Dashboard = React.lazy(() => import("./Dashboard.jsx"));
+    const Dashboard = lazy(() => import("./Dashboard.jsx"));
     return (
-      <React.Suspense fallback={<div className="h-screen bg-surface-950 flex items-center justify-center text-surface-400">Loading dashboard...</div>}>
+      <Suspense fallback={<div className="h-screen bg-surface-950 flex items-center justify-center text-surface-400">Loading dashboard...</div>}>
         <Dashboard />
-      </React.Suspense>
+      </Suspense>
     );
   }
   return <LandingPage />;

@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { MapProvider, useMapContext } from "./components/gis/MapContext";
+import { useLanguage } from "./i18n/LanguageContext";
+import { getLanguages } from "./i18n/translations";
 const GISModule = lazy(() => import("./components/gis/GISModule"));
 
 const navItems = [
@@ -322,10 +324,22 @@ function SurveyStats() {
 }
 
 function SettingsView() {
+  const { t, changeLanguage, lang } = useLanguage();
+  const languages = getLanguages();
+  const [aiToggles, setAiToggles] = useState([
+    { label: { en: "Auto-analyze uploads", fr: "Analyse automatique", ar: "تحليل تلقائي" }, desc: { en: "Run AI analysis on new file uploads", fr: "Analyser automatiquement les nouveaux fichiers", ar: "تشغيل التحليل الذكي للملفات الجديدة" }, on: true },
+    { label: { en: "Error flagging", fr: "Signalement d'erreurs", ar: "الإبلاغ عن الأخطاء" }, desc: { en: "Proactively flag potential survey blunders", fr: "Signaler les erreurs potentielles", ar: "الإبلاغ عن الأخطاء المحتملة في المسح" }, on: true },
+    { label: { en: "Report suggestions", fr: "Suggestions de rapports", ar: "اقتراحات التقارير" }, desc: { en: "Suggest report content based on project data", fr: "Suggérer du contenu selon les données", ar: "اقتراح محتوى التقرير بناءً على بيانات المشروع" }, on: false },
+  ]);
+
+  const toggleAi = (idx) => {
+    setAiToggles((prev) => prev.map((s, i) => i === idx ? { ...s, on: !s.on } : s));
+  };
+
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-2xl mx-auto space-y-6" dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className="glass rounded-xl p-6 border border-white/[0.04]">
-        <h3 className="text-sm font-semibold mb-4">Profile</h3>
+        <h3 className="text-sm font-semibold mb-4">{t("settings.profile")}</h3>
         <div className="flex items-center gap-4 mb-6">
           <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-lg font-bold">JD</div>
           <div><div className="text-sm font-medium text-white">John Davis</div><div className="text-xs text-surface-500">PLS · jdavis@geomind.ai</div></div>
@@ -336,13 +350,38 @@ function SettingsView() {
           ))}
         </div>
       </div>
+
       <div className="glass rounded-xl p-6 border border-white/[0.04]">
-        <h3 className="text-sm font-semibold mb-4">AI Preferences</h3>
+        <h3 className="text-sm font-semibold mb-4">{t("settings.language")}</h3>
+        <div className="flex flex-wrap gap-2">
+          {languages.map((langOption) => (
+            <button
+              key={langOption.code}
+              onClick={() => changeLanguage(langOption.code)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                lang === langOption.code
+                  ? "bg-brand-500/20 text-brand-300 border border-brand-500/30"
+                  : "bg-white/[0.04] text-surface-400 border border-white/[0.06] hover:text-surface-200"
+              }`}
+            >
+              {langOption.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="glass rounded-xl p-6 border border-white/[0.04]">
+        <h3 className="text-sm font-semibold mb-4">{t("settings.aiPrefs")}</h3>
         <div className="space-y-3">
-          {[{ label: "Auto-analyze uploads", desc: "Run AI analysis on new file uploads", on: true }, { label: "Error flagging", desc: "Proactively flag potential survey blunders", on: true }, { label: "Report suggestions", desc: "Suggest report content based on project data", on: false }].map((s) => (
-            <div key={s.label} className="flex items-center justify-between py-2">
-              <div><div className="text-sm text-white">{s.label}</div><div className="text-xs text-surface-500">{s.desc}</div></div>
-              <div className="w-9 h-5 rounded-full bg-brand-500 relative cursor-pointer"><div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${s.on ? "left-4" : "left-0.5"}`} /></div>
+          {aiToggles.map((s, idx) => (
+            <div key={idx} className="flex items-center justify-between py-2">
+              <div>
+                <div className="text-sm text-white">{s.label[lang] || s.label.en}</div>
+                <div className="text-xs text-surface-500">{s.desc[lang] || s.desc.en}</div>
+              </div>
+              <div onClick={() => toggleAi(idx)} className="w-9 h-5 rounded-full bg-brand-500 relative cursor-pointer">
+                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${s.on ? (lang === "ar" ? "right-0.5" : "left-4") : (lang === "ar" ? "right-4" : "left-0.5")}`} />
+              </div>
             </div>
           ))}
         </div>
@@ -450,6 +489,7 @@ const scrollToSection = (id) => {
 };
 
 function DashboardInner() {
+  const { t, lang } = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeNav, setActiveNav] = useState("overview");
   const [activeFiles, setActiveFiles] = useState([]);
@@ -490,7 +530,7 @@ function DashboardInner() {
   ];
 
   return (
-    <div className="h-screen bg-surface-950 text-white flex overflow-hidden">
+    <div className="h-screen bg-surface-950 text-white flex overflow-hidden" dir={lang === "ar" ? "rtl" : "ltr"}>
       <aside className={`${sidebarOpen ? "w-56" : "w-16"} flex-shrink-0 transition-all duration-300 border-r border-white/[0.04] bg-surface-950/80 backdrop-blur-xl hidden md:flex flex-col`}>
         <div className={`flex items-center ${sidebarOpen ? "justify-between px-5" : "justify-center"} h-16 border-b border-white/[0.04]`}>
           {sidebarOpen && (
@@ -507,17 +547,17 @@ function DashboardInner() {
           {navItems.map((item) => (
             <button key={item.id} onClick={() => { setActiveNav(item.id); if (item.id !== "settings") scrollToSection(item.id); }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-200 ${activeNav === item.id ? "bg-brand-500/10 text-brand-300 font-medium" : "text-surface-500 hover:text-surface-300 hover:bg-white/[0.03]"}`}
-              title={!sidebarOpen ? item.label : undefined}
+              title={!sidebarOpen ? t(`nav.${item.id}`) : undefined}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="flex-shrink-0"><path d={item.icon} /></svg>
-              {sidebarOpen && <span>{item.label}</span>}
+              {sidebarOpen && <span>{t(`nav.${item.id}`)}</span>}
             </button>
           ))}
         </nav>
         <div className={`p-3 border-t border-white/[0.04] ${sidebarOpen ? "" : "flex justify-center"}`}>
           <a href="#landing" className="flex items-center gap-2 text-surface-500 hover:text-surface-300 transition-colors text-xs">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5m7 7l-7-7 7-7" /></svg>
-            {sidebarOpen && "Back to Site"}
+            {sidebarOpen && t("common.back")}
           </a>
         </div>
       </aside>
@@ -529,7 +569,7 @@ function DashboardInner() {
               <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white font-bold text-xs">G</div>
               <span className="font-display font-semibold text-sm">GeoMind<span className="text-brand-400">AI</span></span>
             </div>
-            <span className="text-xs text-surface-500">{navItems.find((n) => n.id === activeNav)?.label}</span>
+            <span className="text-xs text-surface-500">{t(`nav.${activeNav}`)}</span>
           </div>
           <div className="flex items-center gap-3">
             <button className="w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] flex items-center justify-center text-surface-400 transition-all relative">
@@ -542,7 +582,7 @@ function DashboardInner() {
 
         <div className="flex-1 overflow-y-auto pb-24 md:pb-6">
           {isSettings ? (
-            <div className="p-4 md:p-6"><h2 className="font-display text-xl font-bold mb-4">Settings</h2><SettingsView /></div>
+            <div className="p-4 md:p-6"><h2 className="font-display text-xl font-bold mb-4">{t("settings.title")}</h2><SettingsView /></div>
           ) : (
             <div className="p-4 md:p-6 space-y-6">
               <div id="section-overview" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 scroll-mt-20">
@@ -597,7 +637,7 @@ function DashboardInner() {
             className={`flex flex-col items-center justify-center gap-0.5 min-h-[56px] min-w-[56px] px-3 py-2 transition-all duration-200 ${activeNav === tab.id ? "text-brand-400" : "text-surface-500 hover:text-surface-300"}`}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={tab.icon} /></svg>
-            <span className="text-[10px] font-medium leading-tight">{tab.label}</span>
+            <span className="text-[10px] font-medium leading-tight">{t(`nav.${tab.id}`)}</span>
           </button>
         ))}
       </nav>
